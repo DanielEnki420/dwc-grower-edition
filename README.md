@@ -40,9 +40,9 @@
 1. [**index.html öffnen**](https://danielenki420.github.io/dwc-grower-edition/)
 2. Sprache oben rechts wählen 🇩🇪🇬🇧🇮🇹🇫🇷🇪🇸🇵🇹
 3. Sensorwerte eingeben → Empfehlungen erscheinen sofort
-4. Optional: Gemini API-Key eintragen für KI-Unterstützung
+4. Optional: Gemini API-Key eintragen für KI-Unterstützung — er gilt nur für die laufende Browser-Sitzung und lässt sich jederzeit löschen
 
-Alles läuft **100% lokal**. Kein Login, keine Cloud. Deine Grow-Daten verlassen nie dein Gerät — optional kannst du in der App eine anonyme Nutzungsstatistik aktivieren (standardmäßig aus).
+Alles läuft **100% lokal**. Kein Login, keine Cloud. Deine Grow-Daten bleiben auf deinem Gerät — außer du nutzt den Gemini-Assistenten: Dann gehen deine Frage, der Chatverlauf der Sitzung und die aktuellen Messwerte direkt an Google (siehe Datenschutzhinweis in der App und [SECURITY.md](SECURITY.md)). Optional kannst du in der App eine anonyme Nutzungsstatistik aktivieren (standardmäßig aus).
 
 ---
 
@@ -70,9 +70,9 @@ Alles läuft **100% lokal**. Kein Login, keine Cloud. Deine Grow-Daten verlassen
 1. [**Open index.html**](https://danielenki420.github.io/dwc-grower-edition/)
 2. Select your language top right 🇩🇪🇬🇧🇮🇹🇫🇷🇪🇸🇵🇹
 3. Enter sensor values → recommendations appear instantly
-4. Optional: Add your Gemini API key for AI support
+4. Optional: Add your Gemini API key for AI support — it is kept for the current browser session only and can be deleted at any time
 
-Everything runs **100% locally**. No login, no cloud. Your grow data never leaves your device — you can optionally enable anonymous usage stats in the app (off by default).
+Everything runs **100% locally**. No login, no cloud. Your grow data stays on your device — unless you use the Gemini assistant: then your question, this session's chat and the current readings go directly to Google (see the privacy note in the app and [SECURITY.md](SECURITY.md)). You can optionally enable anonymous usage stats in the app (off by default).
 
 ---
 
@@ -101,7 +101,7 @@ Everything runs **100% locally**. No login, no cloud. Your grow data never leave
 3. Inserisci i valori dei sensori → le raccomandazioni appaiono immediatamente
 4. Opzionale: aggiungi la tua chiave API Gemini per il supporto AI
 
-Tutto funziona **100% localmente**. Nessun login, nessun cloud. I tuoi dati di coltivazione non lasciano mai il tuo dispositivo — puoi attivare facoltativamente statistiche di utilizzo anonime nell'app (disattivato di default).
+Tutto funziona **100% localmente**. Nessun login, nessun cloud. I tuoi dati di coltivazione restano sul tuo dispositivo — tranne se usi l'assistente Gemini: in quel caso la domanda, la chat della sessione e i valori attuali vanno direttamente a Google (vedi l'informativa nell'app e [SECURITY.md](SECURITY.md)). Puoi attivare facoltativamente statistiche di utilizzo anonime nell'app (disattivato di default).
 
 ---
 
@@ -130,7 +130,7 @@ Tutto funziona **100% localmente**. Nessun login, nessun cloud. I tuoi dati di c
 3. Saisir les valeurs des capteurs → les recommandations apparaissent immédiatement
 4. Optionnel : ajoutez votre clé API Gemini pour l'assistance IA
 
-Tout fonctionne **100% localement**. Pas de connexion, pas de cloud. Vos données de culture ne quittent jamais votre appareil — vous pouvez activer en option des statistiques d'utilisation anonymes dans l'application (désactivé par défaut).
+Tout fonctionne **100% localement**. Pas de connexion, pas de cloud. Vos données de culture restent sur votre appareil — sauf si vous utilisez l'assistant Gemini : votre question, la conversation de la session et les valeurs actuelles sont alors envoyées directement à Google (voir la note de confidentialité dans l'application et [SECURITY.md](SECURITY.md)). Vous pouvez activer en option des statistiques d'utilisation anonymes dans l'application (désactivé par défaut).
 
 ---
 
@@ -159,7 +159,7 @@ Tout fonctionne **100% localement**. Pas de connexion, pas de cloud. Vos donnée
 3. Ingresa los valores de los sensores → las recomendaciones aparecen de inmediato
 4. Opcional: agrega tu clave API de Gemini para soporte IA
 
-Todo funciona **100% localmente**. Sin login, sin nube. Tus datos de cultivo nunca salen de tu dispositivo — puedes activar opcionalmente estadísticas de uso anónimas en la app (desactivado por defecto).
+Todo funciona **100% localmente**. Sin login, sin nube. Tus datos de cultivo se quedan en tu dispositivo — salvo si usas el asistente Gemini: entonces tu pregunta, el chat de la sesión y los valores actuales van directamente a Google (ver el aviso de privacidad en la app y [SECURITY.md](SECURITY.md)). Puedes activar opcionalmente estadísticas de uso anónimas en la app (desactivado por defecto).
 
 ---
 
@@ -188,7 +188,7 @@ Todo funciona **100% localmente**. Sin login, sin nube. Tus datos de cultivo nun
 3. Introduz os valores dos sensores → as recomendações aparecem imediatamente
 4. Opcional: adiciona a tua chave API Gemini para suporte IA
 
-Tudo funciona **100% localmente**. Sem login, sem cloud. Os teus dados de cultivo nunca saem do teu dispositivo — podes ativar opcionalmente estatísticas de utilização anónimas na app (desativado por padrão).
+Tudo funciona **100% localmente**. Sem login, sem cloud. Os teus dados de cultivo ficam no teu dispositivo — exceto se usares o assistente Gemini: nesse caso a tua pergunta, o chat da sessão e os valores atuais vão diretamente para a Google (ver a nota de privacidade na app e [SECURITY.md](SECURITY.md)). Podes ativar opcionalmente estatísticas de utilização anónimas na app (desativado por padrão).
 
 ---
 
@@ -199,10 +199,12 @@ Tudo funciona **100% localmente**. Sem login, sem cloud. Os teus dados de cultiv
 | **Version** | v1.8 |
 | **Stack** | Pure HTML + CSS + Vanilla JS |
 | **Dependencies** | None — zero frameworks |
-| **Storage** | `localStorage` only |
+| **Storage** | `localStorage` (settings, diary; corrupt data is backed up, never overwritten) · `sessionStorage` (Gemini key, current session only) |
 | **AI** | Google Gemini API (optional) |
 | **Nutrient Library** | `nutrients_library.html` — 14 brands, full schedules |
 | **Nutrient data** | `brands.js` — single source, embedded into every page by `node tools/brands-einbetten.js`; `node tests/brands-belege.js` checks sources, limits and that every page is up to date |
+| **Security** | Content-Security-Policy, no HTML from stored data or AI answers, key only in the request header — see [SECURITY.md](SECURITY.md) |
+| **Tests** | Node unit/data tests, Playwright browser tests (Chromium desktop + Pixel 7 emulation), mutation tests, secret scan, GitHub Actions — see [docs/TESTING.md](docs/TESTING.md) and [CHANGELOG.md](CHANGELOG.md) |
 | **Feedback** | [GitHub Issues](https://github.com/DanielEnki420/dwc-grower-edition/issues) — also linked from the one-time “what's new” notice in the app |
 | **License** | [MIT](LICENSE) |
 
