@@ -1,0 +1,18 @@
+{
+  "name": "dwc-grower-edition",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testwerkzeuge (nur Entwicklung) – die App selbst hat keine Abhaengigkeiten",
+  "license": "MIT",
+  "scripts": {
+    "test": "node tests/alle.js",
+    "test:browser": "playwright test",
+    "test:mutation": "node tests/mutation/lauf.js",
+    "check:syntax": "node tests/syntax-pruefung.js",
+    "check:secrets": "node tests/geheimnis-scan.js --historie",
+    "check:daten": "node tests/daten-struktur.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
