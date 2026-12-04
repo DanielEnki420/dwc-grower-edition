@@ -25,7 +25,8 @@ Please report vulnerabilities privately via GitHub's "Report a vulnerability", n
 - Sie speichert den Schlüssel nur für die laufende Browser-Sitzung (`sessionStorage`), nie dauerhaft.
 - Sie schickt ihn nur im Header `x-goog-api-key` an `generativelanguage.googleapis.com`, nie in der URL. Er steht nicht im Tagebuch oder in anderen gespeicherten Daten (eine Exportfunktion gibt es nicht).
 - Fehlermeldungen schwärzen ihn.
-- „Schlüssel löschen“ entfernt ihn sofort.
+- „Schlüssel löschen“ entfernt ihn sofort und prüft danach, dass er wirklich weg ist. Gelingt das nicht (z. B. gesperrter Speicher), warnt die App, statt Erfolg zu melden.
+- Sicherungskopien beschädigter Daten werden ohne API-Schlüssel abgelegt.
 - Ein Schlüssel aus einer älteren Version (`dwc_gemini_key` in `localStorage`) wird einmal in die Sitzung übernommen und dann aus `localStorage` entfernt. Andere Daten werden dabei nicht angefasst.
 
 **Was sie nicht kann:**

@@ -7,7 +7,7 @@ const WURZEL = process.env.APP_ROOT || path.join(__dirname, '..');
 const fehler = [];
 const ok = (bed, text) => { if (!bed) fehler.push(text); };
 
-const FUNKTIONEN = ['lsHolen', 'speicherMeldung', 'lsLesen', 'lsSchreiben', 'lsEntfernen', 'lsSichern', 'lsLesenJSON',
+const FUNKTIONEN = ['lsHolen', 'speicherMeldung', 'lsLesen', 'lsSchreiben', 'lsEntfernen', 'ohneSchluessel', 'lsSichern', 'lsLesenJSON',
                     'schluesselSchwaerzen', 'geminiFehlerText', 'notizZahl'];
 
 function laden(seite, umgebung) {
@@ -124,6 +124,29 @@ for (const seite of ['index.html', 'dwc_grower_edition.html']) {
         for (const n of ['gemini-2.5-flash', 'gemini-1.5-pro-002']) ok(f.MODELL_NAME.test(n), `${seite}: ${n} abgelehnt`);
         for (const n of ['../evil', 'a?b', 'x/y', '', 'A B', 'gemini:generate']) ok(!f.MODELL_NAME.test(n), `${seite}: "${n}" angenommen`);
     }
+    // 10. Entfernen: Erfolg nur, wenn der Wert nachweislich weg ist
+    {
+        const ls = speicher(); ls.setItem('k', 'AIzaTEST_x');
+        const f = laden(seite, umgebung(ls));
+        ok(f.lsEntfernen('k') === true && ls.getItem('k') === null, `${seite}: normales Entfernen`);
+        ok(f.lsEntfernen('gibtsnicht') === true, `${seite}: Entfernen eines fehlenden Eintrags`);
+        const wirft = speicher(); wirft.setItem('k', 'v'); wirft.removeItem = () => { throw new Error('SecurityError'); };
+        ok(laden(seite, umgebung(wirft)).lsEntfernen('k') === false, `${seite}: removeItem wirft -> trotzdem Erfolg`);
+        const stumm = speicher(); stumm.setItem('k', 'v'); stumm.removeItem = () => {};
+        ok(laden(seite, umgebung(stumm)).lsEntfernen('k') === false, `${seite}: removeItem ohne Wirkung -> trotzdem Erfolg`);
+        ok(laden(seite, umgebung('gesperrt')).lsEntfernen('k') === false, `${seite}: gesperrter Speicher -> trotzdem Erfolg`);
+    }
+    // 11. Sicherungen beschaedigter Daten enthalten keinen API-Schluessel
+    {
+        const k = 'AIzaTEST_fake_key_0000000000000000000000';
+        const roh = `{"text":"${k}", kaputt`;
+        const ls = speicher(); ls.setItem('a', roh);
+        const u = umgebung(ls), f = laden(seite, u);
+        f.lsLesenJSON('a', Array.isArray, []);
+        const sich = [...ls._m.entries()].filter(([x]) => x.startsWith('a__sicherung_'));
+        ok(sich.length === 1 && !sich[0][1].includes(k) && sich[0][1].includes('kaputt'), `${seite}: Sicherung enthaelt den Schluessel`);
+        ok(f.ohneSchluessel('x AIzaSyABCDEFGHIJKLMNOP y') === 'x *** y', `${seite}: ohneSchluessel`);
+    }
     // 9. Messwerte im Tagebuch
     {
         const f = laden(seite, umgebung(speicher()));
@@ -132,4 +155,4 @@ for (const seite of ['index.html', 'dwc_grower_edition.html']) {
 }
 
 if (fehler.length) { console.error('FEHLER:\n  - ' + fehler.join('\n  - ')); process.exit(1); }
-console.log('OK — Speicher-Modul und Gemini-Hilfen: 9 Faelle je Seite, 2 Seiten.');
+console.log('OK — Speicher-Modul und Gemini-Hilfen: 11 Faelle je Seite, 2 Seiten.');

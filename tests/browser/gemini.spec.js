@@ -68,6 +68,7 @@ for (const seite of SEITEN) {
             await keySetzen(page);
             await page.locator('#gemini-key-row').evaluate(e => e.style.display = 'block');
             await page.click('#gemini-key-loeschen');
+            await expect(page.locator('#gemini-chat .gmsg-bot').last()).toContainText('API Key gelöscht');
             const sp = await alleSpeicherwerte(page);
             expect(JSON.stringify(sp)).not.toContain(FAKE_KEY);
             expect(await page.inputValue('#gemini-api-key')).toBe('');
@@ -75,6 +76,49 @@ for (const seite of SEITEN) {
             await fragen(page);
             expect(netz.gemini.anfragen.length).toBe(vorher);   // ohne Schluessel keine Anfrage
             await expect(page.locator('#gemini-chat .gmsg-err').last()).toBeVisible();
+        });
+
+        // removeItem fuer einen Schluessel stoeren: 'wirft' (Ausnahme) oder 'stumm' (keine Wirkung)
+        const stoeren = (page, schluessel, art) => page.addInitScript(([k, a]) => {
+            const orig = Storage.prototype.removeItem;
+            Storage.prototype.removeItem = function (x) {
+                if (x === k) { if (a === 'wirft') throw new DOMException('blockiert', 'SecurityError'); return; }
+                return orig.call(this, x);
+            };
+        }, [schluessel, art]);
+
+        for (const art of ['wirft', 'stumm']) {
+            test(`Loeschen: removeItem ${art} -> kein Erfolg gemeldet, sondern Warnung`, async ({ page, netz }) => {
+                mock(netz, antwort('ok'));
+                await stoeren(page, 'dwc_gemini_key_sitzung', art);
+                await ladeMit(page, seite);
+                await keySetzen(page);
+                await page.locator('#gemini-key-row').evaluate(e => e.style.display = 'block');
+                await page.click('#gemini-key-loeschen');
+                await expect(page.locator('#gemini-chat .gmsg-err').last()).toContainText('nicht sicher gelöscht');
+                await expect(page.locator('#gemini-chat')).not.toContainText('API Key gelöscht');
+            });
+        }
+
+        test('Migration: scheitert das Entfernen des alten Schluessels, wird gewarnt statt Erfolg gemeldet', async ({ page, netz }) => {
+            mock(netz, antwort('ok'));
+            await stoeren(page, 'dwc_gemini_key', 'wirft');
+            await ladeMit(page, seite, { dwc_gemini_key: FAKE_KEY });
+            await expect(page.locator('#gemini-chat .gmsg-err').first()).toContainText('noch dauerhaft im Browser');
+            await expect(page.locator('#gemini-chat')).not.toContainText('Er wurde dort entfernt');
+            // auch das ausdrueckliche Loeschen meldet keinen Erfolg, solange der alte Eintrag bleibt
+            await page.locator('#gemini-key-row').evaluate(e => e.style.display = 'block');
+            await page.click('#gemini-key-loeschen');
+            await expect(page.locator('#gemini-chat .gmsg-err').last()).toContainText('nicht sicher gelöscht');
+            expect((await alleSpeicherwerte(page)).local.dwc_gemini_key).toBe(FAKE_KEY);
+        });
+
+        test('Sicherung beschaedigter Daten enthaelt keinen API-Schluessel', async ({ page }) => {
+            await ladeMit(page, seite, { dwc_notes_v2: `[{"id":1,"text":"${FAKE_KEY}"` });
+            const sp = await alleSpeicherwerte(page);
+            const sich = Object.entries(sp.local).filter(([k]) => k.startsWith('dwc_notes_v2__sicherung_'));
+            expect(sich.length).toBe(1);
+            expect(sich[0][1]).not.toContain(FAKE_KEY);
         });
 
         test('Migration: alter Schluessel in localStorage wird entfernt, alle anderen Daten bleiben', async ({ page, netz }) => {

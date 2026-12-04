@@ -600,6 +600,8 @@ const LANGS = {
         vol_ungueltig: "Volumen ungültig – bitte 1 bis 10000 Liter",
         gemini_key_sitzung: "✅ API Key für diese Sitzung gesetzt. Er wird nicht dauerhaft gespeichert und ist nach dem Schließen des Tabs weg.",
         gemini_key_geloescht: "🗑 API Key gelöscht.",
+        gemini_key_loeschen_fehler: "⚠️ Der API Key konnte nicht sicher gelöscht werden – er ist möglicherweise noch im Browserspeicher. Schließe diesen Tab und lösche die Website-Daten dieser Seite in den Browser-Einstellungen.",
+        gemini_key_migration_fehler: "⚠️ Dein alter API Key ist noch dauerhaft im Browser gespeichert und konnte nicht entfernt werden. Lösche die Website-Daten dieser Seite in den Browser-Einstellungen.",
         gemini_key_migriert: "ℹ️ Dein API Key war bisher dauerhaft im Browser gespeichert. Er wurde dort entfernt und gilt jetzt nur noch für diese Sitzung – in einem neuen Tab bitte neu eintragen (aistudio.google.com).",
         gemini_key_loeschen: "🗑 Key löschen",
         gemini_key_hinweis: "Der Key bleibt nur in diesem Tab (nicht dauerhaft) und geht direkt an Google. Jede Seite derselben Adresse könnte ihn lesen – keinen Key mit hohem Kontingent verwenden.",
@@ -682,6 +684,8 @@ const LANGS = {
         vol_ungueltig: "Invalid volume – please 1 to 10000 litres",
         gemini_key_sitzung: "✅ API Key set for this session. It is not stored permanently and is gone when you close the tab.",
         gemini_key_geloescht: "🗑 API Key deleted.",
+        gemini_key_loeschen_fehler: "⚠️ The API key could not be deleted safely – it may still be in browser storage. Close this tab and clear this site's data in your browser settings.",
+        gemini_key_migration_fehler: "⚠️ Your old API key is still stored permanently in the browser and could not be removed. Clear this site's data in your browser settings.",
         gemini_key_migriert: "ℹ️ Your API Key used to be stored permanently in the browser. It has been removed there and now only applies to this session – please enter it again in a new tab (aistudio.google.com).",
         gemini_key_loeschen: "🗑 Delete key",
         gemini_key_hinweis: "The key stays in this tab only (not permanently) and goes directly to Google. Any page on the same address could read it – don't use a key with a high quota.",
@@ -764,6 +768,8 @@ const LANGS = {
         vol_ungueltig: "Volume non valido – da 1 a 10000 litri",
         gemini_key_sitzung: "✅ Chiave API impostata per questa sessione. Non viene salvata in modo permanente e scompare chiudendo la scheda.",
         gemini_key_geloescht: "🗑 Chiave API eliminata.",
+        gemini_key_loeschen_fehler: "⚠️ Non è stato possibile eliminare la chiave API in modo sicuro – potrebbe essere ancora nella memoria del browser. Chiudi questa scheda ed elimina i dati di questo sito nelle impostazioni del browser.",
+        gemini_key_migration_fehler: "⚠️ La tua vecchia chiave API è ancora salvata in modo permanente nel browser e non è stato possibile rimuoverla. Elimina i dati di questo sito nelle impostazioni del browser.",
         gemini_key_migriert: "ℹ️ La tua chiave API era salvata in modo permanente nel browser. È stata rimossa e ora vale solo per questa sessione – in una nuova scheda inseriscila di nuovo (aistudio.google.com).",
         gemini_key_loeschen: "🗑 Elimina chiave",
         gemini_key_hinweis: "La chiave resta solo in questa scheda (non in modo permanente) e va direttamente a Google. Ogni pagina dello stesso indirizzo potrebbe leggerla – non usare una chiave con quota elevata.",
@@ -846,6 +852,8 @@ const LANGS = {
         vol_ungueltig: "Volume invalide – de 1 à 10000 litres",
         gemini_key_sitzung: "✅ Clé API définie pour cette session. Elle n’est pas enregistrée durablement et disparaît à la fermeture de l’onglet.",
         gemini_key_geloescht: "🗑 Clé API supprimée.",
+        gemini_key_loeschen_fehler: "⚠️ La clé API n'a pas pu être supprimée de façon sûre – elle est peut-être encore dans le stockage du navigateur. Fermez cet onglet et effacez les données de ce site dans les réglages du navigateur.",
+        gemini_key_migration_fehler: "⚠️ Votre ancienne clé API est toujours enregistrée durablement dans le navigateur et n'a pas pu être supprimée. Effacez les données de ce site dans les réglages du navigateur.",
         gemini_key_migriert: "ℹ️ Votre clé API était enregistrée durablement dans le navigateur. Elle y a été supprimée et ne vaut plus que pour cette session – saisissez-la à nouveau dans un nouvel onglet (aistudio.google.com).",
         gemini_key_loeschen: "🗑 Supprimer la clé",
         gemini_key_hinweis: "La clé reste uniquement dans cet onglet (pas durablement) et va directement à Google. Toute page de la même adresse pourrait la lire – n’utilisez pas de clé à quota élevé.",
@@ -928,6 +936,8 @@ const LANGS = {
         vol_ungueltig: "Volumen no válido – de 1 a 10000 litros",
         gemini_key_sitzung: "✅ Clave API establecida para esta sesión. No se guarda de forma permanente y desaparece al cerrar la pestaña.",
         gemini_key_geloescht: "🗑 Clave API eliminada.",
+        gemini_key_loeschen_fehler: "⚠️ No se pudo eliminar la clave API de forma segura – puede que siga en el almacenamiento del navegador. Cierra esta pestaña y borra los datos de este sitio en los ajustes del navegador.",
+        gemini_key_migration_fehler: "⚠️ Tu antigua clave API sigue guardada de forma permanente en el navegador y no se pudo eliminar. Borra los datos de este sitio en los ajustes del navegador.",
         gemini_key_migriert: "ℹ️ Tu clave API estaba guardada de forma permanente en el navegador. Se ha eliminado allí y ahora solo vale para esta sesión – en una pestaña nueva vuelve a introducirla (aistudio.google.com).",
         gemini_key_loeschen: "🗑 Borrar clave",
         gemini_key_hinweis: "La clave queda solo en esta pestaña (no de forma permanente) y va directamente a Google. Cualquier página de la misma dirección podría leerla – no uses una clave con cuota alta.",
@@ -1010,6 +1020,8 @@ const LANGS = {
         vol_ungueltig: "Volume inválido – de 1 a 10000 litros",
         gemini_key_sitzung: "✅ Chave API definida para esta sessão. Não é guardada de forma permanente e desaparece ao fechar o separador.",
         gemini_key_geloescht: "🗑 Chave API eliminada.",
+        gemini_key_loeschen_fehler: "⚠️ Não foi possível eliminar a chave API com segurança – pode ainda estar no armazenamento do navegador. Fecha este separador e apaga os dados deste site nas definições do navegador.",
+        gemini_key_migration_fehler: "⚠️ A tua antiga chave API continua guardada de forma permanente no navegador e não foi possível removê-la. Apaga os dados deste site nas definições do navegador.",
         gemini_key_migriert: "ℹ️ A sua chave API estava guardada de forma permanente no navegador. Foi removida e agora vale apenas para esta sessão – num novo separador introduza-a novamente (aistudio.google.com).",
         gemini_key_loeschen: "🗑 Apagar chave",
         gemini_key_hinweis: "A chave fica apenas neste separador (não de forma permanente) e vai diretamente para a Google. Qualquer página do mesmo endereço poderia lê-la – não use uma chave com quota elevada.",
@@ -1097,10 +1109,17 @@ function lsSchreiben(k, v) {
     catch (e) { speicherMeldung(T.speicher_fehler); return false; }
 }
 
+// Entfernt k und prueft danach, dass der Wert wirklich weg ist. false heisst:
+// Er koennte noch gespeichert sein (Speicher gesperrt, Fehler, nicht entfernt).
 function lsEntfernen(k) {
     const ls = lsHolen();
-    try { if (ls) ls.removeItem(k); return true; } catch (e) { return false; }
+    if (!ls) return false;
+    try { ls.removeItem(k); return ls.getItem(k) === null; } catch (e) { return false; }
 }
+
+// Sicherungen und Kopien beschaedigter Daten sollen keinen API-Schluessel
+// dauerhaft festhalten.
+function ohneSchluessel(t) { return String(t).replace(/AIza[0-9A-Za-z_\-]{10,}/g, '***'); }
 
 // Sichert den aktuellen Rohwert von k einmalig (gleicher Inhalt = keine
 // zweite Sicherung) und meldet es. Ohne Sicherung bleibt k schreibgeschuetzt.
@@ -1110,6 +1129,7 @@ function lsSichern(k) {
     try {
         roh = ls.getItem(k);
         if (roh === null) return true;
+        roh = ohneSchluessel(roh);
         for (let i = 0; i < ls.length; i++) {
             const kk = ls.key(i);
             if (kk && kk.startsWith(k + SICHERUNG) && ls.getItem(kk) === roh) { gesichert = true; break; }
@@ -7810,18 +7830,31 @@ let geminiKeyFluechtig = '';
 function geminiKeyHolen() {
     try { return sessionStorage.getItem(GEMINI_SITZUNG) || geminiKeyFluechtig; } catch (e) { return geminiKeyFluechtig; }
 }
+// Setzen: true (notfalls nur im Arbeitsspeicher). Loeschen (k leer): true nur,
+// wenn der Schluessel nachweislich nicht mehr in sessionStorage steht.
 function geminiKeySetzen(k) {
     geminiKeyFluechtig = k || '';
-    try { if (k) sessionStorage.setItem(GEMINI_SITZUNG, k); else sessionStorage.removeItem(GEMINI_SITZUNG); } catch (e) {}
+    let ss = null;
+    try { ss = window.sessionStorage; } catch (e) { ss = null; }
+    if (!ss) return !!k;
+    try {
+        if (k) { ss.setItem(GEMINI_SITZUNG, k); return true; }
+        ss.removeItem(GEMINI_SITZUNG);
+        return ss.getItem(GEMINI_SITZUNG) === null;
+    } catch (e) {
+        if (!k) return false;
+        try { ss.removeItem(GEMINI_SITZUNG); } catch (e2) {}   // keinen alten Schluessel stehen lassen
+        return true;
+    }
 }
 // Einmalig: alten dauerhaften Schluessel in die Sitzung uebernehmen und NUR
 // diesen einen Eintrag aus localStorage entfernen.
+// Rueckgabe: '' (nichts zu tun), 'ok' (entfernt), 'fehler' (liegt weiter dort).
 function geminiKeyMigrieren() {
     const alt = lsLesen(GEMINI_ALT);
-    if (!alt) return false;
+    if (!alt) return '';
     if (alt.trim()) geminiKeySetzen(alt.trim());
-    lsEntfernen(GEMINI_ALT);
-    return true;
+    return lsEntfernen(GEMINI_ALT) ? 'ok' : 'fehler';
 }
 
 function toggleGeminiKey() {
@@ -7845,12 +7878,14 @@ function saveGeminiKey() {
 }
 
 function geminiKeyLoeschen() {
-    geminiKeySetzen('');
-    lsEntfernen(GEMINI_ALT);
+    const sitzungLeer = geminiKeySetzen('');
+    const altLeer = lsEntfernen(GEMINI_ALT);
     document.getElementById('gemini-api-key').value = '';
     geminiModel = null;
     geminiHistory.length = 0;
-    appendGeminiMsg('bot', T.gemini_key_geloescht);
+    // Erfolg nur melden, wenn der Schluessel nachweislich aus beiden Speichern weg ist.
+    if (sitzungLeer && altLeer) appendGeminiMsg('bot', T.gemini_key_geloescht);
+    else appendGeminiMsg('err', T.gemini_key_loeschen_fehler);
 }
 
 function appendGeminiMsg(type, text) {
@@ -8034,7 +8069,8 @@ async function askGemini() {
 
     // Gemini-Status
     const migriert = geminiKeyMigrieren();
-    if (migriert) appendGeminiMsg('bot', T.gemini_key_migriert);
+    if (migriert === 'ok') appendGeminiMsg('bot', T.gemini_key_migriert);
+    else if (migriert === 'fehler') appendGeminiMsg('err', T.gemini_key_migration_fehler);
     if (geminiKeyHolen()) {
         appendGeminiMsg('bot', T.gemini_ready);
     } else {
