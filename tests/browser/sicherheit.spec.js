@@ -2,7 +2,7 @@
 // Geprueft wird der tatsaechliche Zustand: ob eingeschleuster Code lief
 // (window.__xss), ob Markup entstanden ist und ob der Text unveraendert
 // sichtbar bleibt - nicht bloss, ob ein Element existiert.
-const { test, expect, SEITEN, ladeMit, FAKE_KEY, alleSpeicherwerte } = require('./helpers');
+const { test, expect, SEITEN, ladeMit, FAKE_KEY, alleSpeicherwerte, NEU_GESEHEN } = require('./helpers');
 
 const NUTZLAST = [
     '<img src=x onerror="window.__xss=(window.__xss||0)+1">',
@@ -54,7 +54,7 @@ for (const seite of SEITEN) {
                 'kein Objekt',
                 null,
             ];
-            await ladeMit(page, seite, { dwc_notes_v2: JSON.stringify(boese) });
+            await ladeMit(page, seite, { dwc_notes_v2: JSON.stringify(boese), ...NEU_GESEHEN[seite] });
             await keinXss(page);
             expect(await page.locator('#notes-list img, #notes-list svg, #notes-list script').count()).toBe(0);
             await expect(page.locator('#notes-list')).toContainText('id-Angriff');

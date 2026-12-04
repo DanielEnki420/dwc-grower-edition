@@ -1,7 +1,7 @@
 // Gemini-Integration: Schluessel-Lebenszyklus, Datenfluss, Fehlerbehandlung.
 // Ausschliesslich gefaelschte Schluessel und gemockte Antworten - es geht keine
 // einzige Anfrage an Google hinaus (alles Externe wird in helpers.js abgefangen).
-const { test, expect, SEITEN, ladeMit, alleSpeicherwerte, FAKE_KEY } = require('./helpers');
+const { test, expect, SEITEN, ladeMit, alleSpeicherwerte, FAKE_KEY, NEU_GESEHEN } = require('./helpers');
 
 const MODELLE = { models: [{ name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] }] };
 function mock(netz, generate) {
@@ -64,7 +64,7 @@ for (const seite of SEITEN) {
 
         test('Schluessel kann ausdruecklich geloescht werden', async ({ page, netz }) => {
             mock(netz, antwort('ok'));
-            await ladeMit(page, seite);
+            await ladeMit(page, seite, NEU_GESEHEN[seite]);
             await keySetzen(page);
             await page.locator('#gemini-key-row').evaluate(e => e.style.display = 'block');
             await page.click('#gemini-key-loeschen');
@@ -91,7 +91,7 @@ for (const seite of SEITEN) {
             test(`Loeschen: removeItem ${art} -> kein Erfolg gemeldet, sondern Warnung`, async ({ page, netz }) => {
                 mock(netz, antwort('ok'));
                 await stoeren(page, 'dwc_gemini_key_sitzung', art);
-                await ladeMit(page, seite);
+                await ladeMit(page, seite, NEU_GESEHEN[seite]);
                 await keySetzen(page);
                 await page.locator('#gemini-key-row').evaluate(e => e.style.display = 'block');
                 await page.click('#gemini-key-loeschen');
@@ -103,7 +103,7 @@ for (const seite of SEITEN) {
         test('Migration: scheitert das Entfernen des alten Schluessels, wird gewarnt statt Erfolg gemeldet', async ({ page, netz }) => {
             mock(netz, antwort('ok'));
             await stoeren(page, 'dwc_gemini_key', 'wirft');
-            await ladeMit(page, seite, { dwc_gemini_key: FAKE_KEY });
+            await ladeMit(page, seite, { dwc_gemini_key: FAKE_KEY, ...NEU_GESEHEN[seite] });
             await expect(page.locator('#gemini-chat .gmsg-err').first()).toContainText('noch dauerhaft im Browser');
             await expect(page.locator('#gemini-chat')).not.toContainText('Er wurde dort entfernt');
             // auch das ausdrueckliche Loeschen meldet keinen Erfolg, solange der alte Eintrag bleibt

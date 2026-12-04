@@ -7,6 +7,10 @@ const { test: base, expect } = require('@playwright/test');
 // Gefaelschter Schluessel im Gemini-Format - niemals ein echter.
 const FAKE_KEY = 'AIzaTEST_fake_key_0000000000000000000000';
 const SEITEN = ['index.html', 'dwc_grower_edition.html'];
+// Das Fenster "Neu in Version ..." erscheint 500 ms nach dem Laden und wuerde
+// Klicks abfangen (Wettlauf, in CI beobachtet) - fuer Klick-Tests als gesehen markieren.
+const NEU_GESEHEN = { 'index.html': { dwc_neu_gesehen: '1.8' }, 'dwc_grower_edition.html': { dwc_neu_gesehen: '1.6' } };
+
 
 const test = base.extend({
     netz: async ({ page }, use) => {
@@ -58,4 +62,4 @@ const geminiOk = text => route => route.fulfill({
     body: JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }),
 });
 
-module.exports = { test, expect, FAKE_KEY, SEITEN, ladeMit, alleSpeicherwerte, geminiOk };
+module.exports = { test, expect, FAKE_KEY, SEITEN, NEU_GESEHEN, ladeMit, alleSpeicherwerte, geminiOk };

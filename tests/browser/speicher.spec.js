@@ -1,6 +1,6 @@
 // Persistenz: Speicherfehler, beschaedigte Daten, Wiederherstellung nach Reload.
 // Alles in isolierten Kontexten mit synthetischen Daten.
-const { test, expect, SEITEN, ladeMit, alleSpeicherwerte } = require('./helpers');
+const { test, expect, SEITEN, ladeMit, alleSpeicherwerte, NEU_GESEHEN } = require('./helpers');
 
 const VOLL = () => {
     const orig = Storage.prototype.setItem;
@@ -78,7 +78,7 @@ for (const seite of SEITEN) {
         });
 
         test('Loeschen einer Notiz entfernt genau diese', async ({ page }) => {
-            await ladeMit(page, seite, { dwc_notes_v2: JSON.stringify([{ id: 1, text: 'A', date: 'x' }, { id: 2, text: 'B', date: 'y' }]) });
+            await ladeMit(page, seite, { dwc_notes_v2: JSON.stringify([{ id: 1, text: 'A', date: 'x' }, { id: 2, text: 'B', date: 'y' }]), ...NEU_GESEHEN[seite] });
             await page.locator('#notes-list .note-item', { hasText: 'A' }).locator('.note-delete').click();
             const n = await page.evaluate(() => JSON.parse(localStorage.getItem('dwc_notes_v2')).map(x => x.text));
             expect(n).toEqual(['B']);
