@@ -1,0 +1,71 @@
+# Pruefungen fuer jeden Push und Pull Request (Dez. 2026).
+# - minimale Rechte (nur lesen), Actions per Commit-SHA fest gepinnt
+# - keine Geheimnisse noetig: alle Gemini-Aufrufe in den Tests sind gemockt,
+#   es werden nur gefaelschte Schluessel (AIzaTEST_...) verwendet
+# - kein continue-on-error: jeder Fehler macht den Lauf rot
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    name: Syntax, Daten, Unit, Secret-Scan, Browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0          # ganze Historie fuer den Secret-Scan
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Syntax und Sicherheitsregeln (CSP, kein localStorage.clear, ...)
+        run: npm run check:syntax
+      - name: Datenvalidierung
+        run: npm run check:daten
+      - name: Secret-Scan (aktueller Stand und Git-Historie)
+        run: npm run check:secrets
+      - name: Unit- und Regressionstests (Node)
+        run: npm test
+      - name: Playwright-Browser installieren
+        run: npx playwright install --with-deps chromium
+      - name: Browser-Tests (Desktop und Mobil, Chromium)
+        run: npm run test:browser
+      - name: Testbericht bei Fehlern sichern
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-ergebnisse
+          path: test-results/
+          retention-days: 7
+
+  mutation:
+    name: Mutationstests
+    needs: pruefen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Erkennen die Tests eingebaute Fehler?
+        run: npm run test:mutation

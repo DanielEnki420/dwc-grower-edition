@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://analytics.oli-vera.eu; connect-src https://generativelanguage.googleapis.com https://analytics.oli-vera.eu; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="DWC Grower Edition — Free multilingual hydroponics nutrient calculator. pH/EC/Temp/ORP alerts, 9 brands, grow diary, AI assistant. 100% local.">
     <meta name="theme-color" content="#0a0f1e">
@@ -386,11 +388,13 @@
     </style>
 </head>
 <body>
+<style>#speicher-meldung{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#3b1a1a;color:#fca5a5;border:1px solid #dc2626;border-radius:10px;padding:8px 12px;margin:8px auto;max-width:1200px;font-size:0.85em}#speicher-meldung[hidden]{display:none}#speicher-meldung button{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:3px 8px;cursor:pointer}</style>
+<div id="speicher-meldung" role="alert" hidden></div>
 <div class="container">
 
     <h2><img src="caanna-logo.png" alt="Canna Community Germany" style="height:110px;width:auto;object-fit:contain;filter:drop-shadow(0 0 16px rgba(212,175,55,0.6)) brightness(1.05);vertical-align:middle;margin-right:10px;"> DWC Grower Edition
         <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="version">v1.7.1</span>
+            <span class="version">v1.8</span>
             <span class="header-subtitle" data-i18n="subtitle">Universeller Hydroponik-Rechner</span>
         </span>
         <span class="header-btns">
@@ -523,7 +527,7 @@
                 <h3>
                     🧪 <span id="brand-label">Hesi</span> <span data-i18n="dosierung_label">Dosierung</span>
                     <span style="font-size:0.6em;font-weight:normal;color:#94a3b8;">
-                        <input type="number" id="vol" value="40" class="vol-input" oninput="update()"> <span data-i18n="liter">Liter</span>
+                        <input type="number" id="vol" value="40" min="1" max="10000" class="vol-input" oninput="update()"> <span data-i18n="liter">Liter</span>
                     </span>
                 </h3>
                 <select id="brand-select" onchange="update()" style="width:100%;padding:8px 10px;background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:8px;font-size:0.85em;margin-bottom:10px;">
@@ -567,8 +571,10 @@
             <div id="gemini-key-row" style="display:none;margin-bottom:10px;">
                 <input type="password" id="gemini-api-key" placeholder="Google Gemini API Key..." style="font-size:0.85em;">
                 <button class="btn btn-gray" onclick="saveGeminiKey()" style="margin-top:6px;padding:5px 10px;">💾 <span data-i18n="save_btn">Speichern</span></button>
+                <button type="button" id="gemini-key-loeschen" class="btn btn-gray" onclick="geminiKeyLoeschen()" style="margin-top:6px;padding:5px 10px;" data-i18n="gemini_key_loeschen">🗑 Key löschen</button>
+                <div style="font-size:0.72em;color:#94a3b8;margin-top:6px;" data-i18n="gemini_key_hinweis">Der Key bleibt nur in diesem Tab (nicht dauerhaft) und geht direkt an Google. Jede Seite derselben Adresse könnte ihn lesen – keinen Key mit hohem Kontingent verwenden.</div>
                 <div style="font-size:0.72em;color:#475569;margin-top:6px;">
-                    <span data-i18n="gemini_key_link">Kostenlosen Key bekommst du unter:</span> <a href="https://aistudio.google.com" target="_blank">aistudio.google.com</a>
+                    <span data-i18n="gemini_key_link">Kostenlosen Key bekommst du unter:</span> <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer">aistudio.google.com</a>
                 </div>
             </div>
             <div id="gemini-chat" style="max-height:280px;overflow-y:auto;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;"></div>
@@ -651,10 +657,29 @@ const LANGS = {
         gemini_key_link: 'Kostenlosen Key bekommst du unter:',
         gemini_key_saved: '✅ API Key gespeichert! Ich bin bereit.',
         gemini_no_key: '⚠️ Kein API Key hinterlegt. Bitte oben auf ⚙️ klicken und Key eintragen.\nKostenlosen Key bekommst du unter: aistudio.google.com',
-        gemini_thinking: '⏳ <span>Denkt nach...</span>',
+        gemini_thinking: '⏳ Denkt nach...',
         gemini_no_answer: '(Keine Antwort)',
         gemini_error: '❌ Fehler:',
         gemini_net_error: '❌ Netzwerkfehler:',
+        speicher_fehler: "⚠️ Speichern fehlgeschlagen – der Browser-Speicher ist voll oder gesperrt. Die letzte Änderung wurde NICHT gespeichert.",
+        speicher_gesperrt: "⚠️ Browser-Speicher nicht verfügbar (z. B. gesperrt oder privater Modus). Die Seite rechnet, merkt sich aber nichts.",
+        speicher_beschaedigt: k => `⚠️ Gespeicherte Daten (${k}) waren beschädigt und konnten nicht gelesen werden. Das Original ist im Browser-Speicher gesichert (${k}__sicherung_…); „Kopieren“ legt es in die Zwischenablage.`,
+        speicher_beschaedigt_gesperrt: k => `⚠️ Gespeicherte Daten (${k}) sind beschädigt und konnten nicht gesichert werden. Damit nichts verloren geht, werden sie nicht überschrieben – Änderungen daran werden nicht gespeichert.`,
+        kopieren: "📋 Kopieren",
+        kopiert: "✅ Kopiert",
+        vol_ungueltig: "Volumen ungültig – bitte 1 bis 10000 Liter",
+        gemini_key_sitzung: "✅ API Key für diese Sitzung gesetzt. Er wird nicht dauerhaft gespeichert und ist nach dem Schließen des Tabs weg.",
+        gemini_key_geloescht: "🗑 API Key gelöscht.",
+        gemini_key_loeschen_fehler: "⚠️ Der API Key konnte nicht sicher gelöscht werden – er ist möglicherweise noch im Browserspeicher. Schließe diesen Tab und lösche die Website-Daten dieser Seite in den Browser-Einstellungen.",
+        gemini_key_migration_fehler: "⚠️ Dein alter API Key ist noch dauerhaft im Browser gespeichert und konnte nicht entfernt werden. Lösche die Website-Daten dieser Seite in den Browser-Einstellungen.",
+        gemini_key_migriert: "ℹ️ Dein API Key war bisher dauerhaft im Browser gespeichert. Er wurde dort entfernt und gilt jetzt nur noch für diese Sitzung – in einem neuen Tab bitte neu eintragen (aistudio.google.com).",
+        gemini_key_loeschen: "🗑 Key löschen",
+        gemini_key_hinweis: "Der Key bleibt nur in diesem Tab (nicht dauerhaft) und geht direkt an Google. Jede Seite derselben Adresse könnte ihn lesen – keinen Key mit hohem Kontingent verwenden.",
+        gemini_err_key: "❌ API Key ungültig oder ohne Berechtigung. Bitte Key prüfen (⚙️).",
+        gemini_err_rate: "❌ Anfragelimit erreicht (HTTP 429). Bitte später erneut versuchen.",
+        gemini_err_server: s => `❌ Google-Dienst nicht verfügbar (HTTP ${s}). Bitte später erneut versuchen.`,
+        gemini_err_timeout: "❌ Keine Antwort innerhalb von 60 Sekunden – Anfrage abgebrochen.",
+        gemini_err_antwort: "❌ Unverständliche Antwort vom Dienst.",
         gemini_ready: '👋 Bereit! Stelle mir Fragen zu deinem DWC-System, pH/EC-Werten oder Nährstoffen.',
         gemini_welcome: '👋 Hallo! Ich bin dein DWC-Assistent.\n\nBitte zuerst den **Gemini API Key** hinterlegen (⚙️ oben rechts).\n\nKostenlosen Key bekommst du unter: `aistudio.google.com`',
         gemini_system: 'Du bist ein hilfreicher Assistent für einen DWC (Deep Water Culture) Hydroponiksystem-Besitzer. Du kennst dich aus mit: pH-Werten (Idealbereich 5.5-6.2), EC-Werten (Wuchs: 0.8-1.4 mS/cm, Blüte: 1.2-2.0 mS/cm), Wassertemperatur (ideal unter 22°C), ORP-Werten (200-600 mV), Hydroponik-Nährstoffen verschiedener Hersteller. Antworte immer auf Deutsch, kurz und präzise. Nutze Emojis sparsam.',
@@ -729,10 +754,29 @@ const LANGS = {
         gemini_key_link: 'Get a free key at:',
         gemini_key_saved: '✅ API Key saved! I\'m ready.',
         gemini_no_key: '⚠️ No API Key set. Please click ⚙️ above and enter your key.\nGet a free key at: aistudio.google.com',
-        gemini_thinking: '⏳ <span>Thinking...</span>',
+        gemini_thinking: '⏳ Thinking...',
         gemini_no_answer: '(No answer)',
         gemini_error: '❌ Error:',
         gemini_net_error: '❌ Network error:',
+        speicher_fehler: "⚠️ Saving failed – browser storage is full or blocked. The last change was NOT saved.",
+        speicher_gesperrt: "⚠️ Browser storage unavailable (e.g. blocked or private mode). The page calculates but remembers nothing.",
+        speicher_beschaedigt: k => `⚠️ Saved data (${k}) was corrupted and could not be read. The original is backed up in browser storage (${k}__sicherung_…); “Copy” puts it on the clipboard.`,
+        speicher_beschaedigt_gesperrt: k => `⚠️ Saved data (${k}) is corrupted and could not be backed up. So nothing gets lost it is not overwritten – changes to it are not saved.`,
+        kopieren: "📋 Copy",
+        kopiert: "✅ Copied",
+        vol_ungueltig: "Invalid volume – please 1 to 10000 litres",
+        gemini_key_sitzung: "✅ API Key set for this session. It is not stored permanently and is gone when you close the tab.",
+        gemini_key_geloescht: "🗑 API Key deleted.",
+        gemini_key_loeschen_fehler: "⚠️ The API key could not be deleted safely – it may still be in browser storage. Close this tab and clear this site's data in your browser settings.",
+        gemini_key_migration_fehler: "⚠️ Your old API key is still stored permanently in the browser and could not be removed. Clear this site's data in your browser settings.",
+        gemini_key_migriert: "ℹ️ Your API Key used to be stored permanently in the browser. It has been removed there and now only applies to this session – please enter it again in a new tab (aistudio.google.com).",
+        gemini_key_loeschen: "🗑 Delete key",
+        gemini_key_hinweis: "The key stays in this tab only (not permanently) and goes directly to Google. Any page on the same address could read it – don't use a key with a high quota.",
+        gemini_err_key: "❌ API Key invalid or not authorised. Please check the key (⚙️).",
+        gemini_err_rate: "❌ Rate limit reached (HTTP 429). Please try again later.",
+        gemini_err_server: s => `❌ Google service unavailable (HTTP ${s}). Please try again later.`,
+        gemini_err_timeout: "❌ No answer within 60 seconds – request cancelled.",
+        gemini_err_antwort: "❌ Unreadable answer from the service.",
         gemini_ready: '👋 Ready! Ask me questions about your DWC system, pH/EC values or nutrients.',
         gemini_welcome: '👋 Hello! I\'m your DWC assistant.\n\nPlease first add your **Gemini API Key** (⚙️ top right).\n\nGet a free key at: `aistudio.google.com`',
         gemini_system: 'You are a helpful assistant for a DWC (Deep Water Culture) hydroponics system owner. You know about: pH values (ideal range 5.5-6.2), EC values (veg: 0.8-1.4 mS/cm, bloom: 1.2-2.0 mS/cm), water temperature (ideal below 22°C), ORP values (200-600 mV), hydroponics nutrients from various brands. Always answer in English, concisely. Use emojis sparingly.',
@@ -807,10 +851,29 @@ const LANGS = {
         gemini_key_link: 'Ottieni una chiave gratuita su:',
         gemini_key_saved: '✅ Chiave API salvata! Sono pronto.',
         gemini_no_key: '⚠️ Nessuna chiave API. Clicca ⚙️ sopra e inserisci la tua chiave.\nChiave gratuita su: aistudio.google.com',
-        gemini_thinking: '⏳ <span>Pensando...</span>',
+        gemini_thinking: '⏳ Pensando...',
         gemini_no_answer: '(Nessuna risposta)',
         gemini_error: '❌ Errore:',
         gemini_net_error: '❌ Errore di rete:',
+        speicher_fehler: "⚠️ Salvataggio non riuscito – la memoria del browser è piena o bloccata. L’ultima modifica NON è stata salvata.",
+        speicher_gesperrt: "⚠️ Memoria del browser non disponibile (ad es. bloccata o modalità privata). La pagina calcola ma non ricorda nulla.",
+        speicher_beschaedigt: k => `⚠️ I dati salvati (${k}) erano danneggiati e non leggibili. L’originale è salvato nella memoria del browser (${k}__sicherung_…); «Copia» lo mette negli appunti.`,
+        speicher_beschaedigt_gesperrt: k => `⚠️ I dati salvati (${k}) sono danneggiati e non è stato possibile salvarli. Per non perdere nulla non vengono sovrascritti – le modifiche non vengono salvate.`,
+        kopieren: "📋 Copia",
+        kopiert: "✅ Copiato",
+        vol_ungueltig: "Volume non valido – da 1 a 10000 litri",
+        gemini_key_sitzung: "✅ Chiave API impostata per questa sessione. Non viene salvata in modo permanente e scompare chiudendo la scheda.",
+        gemini_key_geloescht: "🗑 Chiave API eliminata.",
+        gemini_key_loeschen_fehler: "⚠️ Non è stato possibile eliminare la chiave API in modo sicuro – potrebbe essere ancora nella memoria del browser. Chiudi questa scheda ed elimina i dati di questo sito nelle impostazioni del browser.",
+        gemini_key_migration_fehler: "⚠️ La tua vecchia chiave API è ancora salvata in modo permanente nel browser e non è stato possibile rimuoverla. Elimina i dati di questo sito nelle impostazioni del browser.",
+        gemini_key_migriert: "ℹ️ La tua chiave API era salvata in modo permanente nel browser. È stata rimossa e ora vale solo per questa sessione – in una nuova scheda inseriscila di nuovo (aistudio.google.com).",
+        gemini_key_loeschen: "🗑 Elimina chiave",
+        gemini_key_hinweis: "La chiave resta solo in questa scheda (non in modo permanente) e va direttamente a Google. Ogni pagina dello stesso indirizzo potrebbe leggerla – non usare una chiave con quota elevata.",
+        gemini_err_key: "❌ Chiave API non valida o non autorizzata. Controlla la chiave (⚙️).",
+        gemini_err_rate: "❌ Limite di richieste raggiunto (HTTP 429). Riprova più tardi.",
+        gemini_err_server: s => `❌ Servizio Google non disponibile (HTTP ${s}). Riprova più tardi.`,
+        gemini_err_timeout: "❌ Nessuna risposta entro 60 secondi – richiesta annullata.",
+        gemini_err_antwort: "❌ Risposta del servizio non leggibile.",
         gemini_ready: '👋 Pronto! Fammi domande sul tuo sistema DWC, valori pH/EC o nutrienti.',
         gemini_welcome: '👋 Ciao! Sono il tuo assistente DWC.\n\nPer favore aggiungi prima la tua **chiave API Gemini** (⚙️ in alto a destra).\n\nChiave gratuita su: `aistudio.google.com`',
         gemini_system: 'Sei un assistente utile per un proprietario di sistema DWC idroponico. Conosci: valori pH (range ideale 5.5-6.2), valori EC (vegetativo: 0.8-1.4 mS/cm, fioritura: 1.2-2.0 mS/cm), temperatura acqua (ideale sotto 22°C), valori ORP (200-600 mV), nutrienti idroponici di vari marchi. Rispondi sempre in italiano, in modo conciso. Usa emoji con parsimonia.',
@@ -885,10 +948,29 @@ const LANGS = {
         gemini_key_link: 'Obtenez une clé gratuite sur :',
         gemini_key_saved: '✅ Clé API sauvegardée ! Je suis prêt.',
         gemini_no_key: '⚠️ Aucune clé API. Cliquez ⚙️ ci-dessus et entrez votre clé.\nClé gratuite sur : aistudio.google.com',
-        gemini_thinking: '⏳ <span>Réflexion...</span>',
+        gemini_thinking: '⏳ Réflexion...',
         gemini_no_answer: '(Pas de réponse)',
         gemini_error: '❌ Erreur :',
         gemini_net_error: '❌ Erreur réseau :',
+        speicher_fehler: "⚠️ Échec de l’enregistrement – le stockage du navigateur est plein ou bloqué. La dernière modification n’a PAS été enregistrée.",
+        speicher_gesperrt: "⚠️ Stockage du navigateur indisponible (bloqué ou mode privé). La page calcule mais ne retient rien.",
+        speicher_beschaedigt: k => `⚠️ Les données enregistrées (${k}) étaient corrompues et illisibles. L’original est sauvegardé dans le stockage du navigateur (${k}__sicherung_…) ; « Copier » le place dans le presse-papiers.`,
+        speicher_beschaedigt_gesperrt: k => `⚠️ Les données enregistrées (${k}) sont corrompues et n’ont pas pu être sauvegardées. Pour ne rien perdre, elles ne sont pas écrasées – les modifications ne sont pas enregistrées.`,
+        kopieren: "📋 Copier",
+        kopiert: "✅ Copié",
+        vol_ungueltig: "Volume invalide – de 1 à 10000 litres",
+        gemini_key_sitzung: "✅ Clé API définie pour cette session. Elle n’est pas enregistrée durablement et disparaît à la fermeture de l’onglet.",
+        gemini_key_geloescht: "🗑 Clé API supprimée.",
+        gemini_key_loeschen_fehler: "⚠️ La clé API n'a pas pu être supprimée de façon sûre – elle est peut-être encore dans le stockage du navigateur. Fermez cet onglet et effacez les données de ce site dans les réglages du navigateur.",
+        gemini_key_migration_fehler: "⚠️ Votre ancienne clé API est toujours enregistrée durablement dans le navigateur et n'a pas pu être supprimée. Effacez les données de ce site dans les réglages du navigateur.",
+        gemini_key_migriert: "ℹ️ Votre clé API était enregistrée durablement dans le navigateur. Elle y a été supprimée et ne vaut plus que pour cette session – saisissez-la à nouveau dans un nouvel onglet (aistudio.google.com).",
+        gemini_key_loeschen: "🗑 Supprimer la clé",
+        gemini_key_hinweis: "La clé reste uniquement dans cet onglet (pas durablement) et va directement à Google. Toute page de la même adresse pourrait la lire – n’utilisez pas de clé à quota élevé.",
+        gemini_err_key: "❌ Clé API invalide ou non autorisée. Vérifiez la clé (⚙️).",
+        gemini_err_rate: "❌ Limite de requêtes atteinte (HTTP 429). Réessayez plus tard.",
+        gemini_err_server: s => `❌ Service Google indisponible (HTTP ${s}). Réessayez plus tard.`,
+        gemini_err_timeout: "❌ Pas de réponse en 60 secondes – requête annulée.",
+        gemini_err_antwort: "❌ Réponse du service illisible.",
         gemini_ready: '👋 Prêt ! Posez-moi des questions sur votre système DWC, valeurs pH/EC ou nutriments.',
         gemini_welcome: '👋 Bonjour ! Je suis votre assistant DWC.\n\nVeuillez d\'abord ajouter votre **clé API Gemini** (⚙️ en haut à droite).\n\nClé gratuite sur : `aistudio.google.com`',
         gemini_system: 'Tu es un assistant utile pour un propriétaire de système DWC hydroponique. Tu connais : valeurs pH (plage idéale 5.5-6.2), valeurs EC (végétatif : 0.8-1.4 mS/cm, floraison : 1.2-2.0 mS/cm), température eau (idéale sous 22°C), valeurs ORP (200-600 mV), nutriments hydroponiques de diverses marques. Réponds toujours en français, de façon concise. Utilise les emojis avec parcimonie.',
@@ -963,10 +1045,29 @@ const LANGS = {
         gemini_key_link: 'Obtén una clave gratuita en:',
         gemini_key_saved: '✅ ¡Clave API guardada! Estoy listo.',
         gemini_no_key: '⚠️ Sin clave API. Haz clic en ⚙️ arriba e ingresa tu clave.\nClave gratuita en: aistudio.google.com',
-        gemini_thinking: '⏳ <span>Pensando...</span>',
+        gemini_thinking: '⏳ Pensando...',
         gemini_no_answer: '(Sin respuesta)',
         gemini_error: '❌ Error:',
         gemini_net_error: '❌ Error de red:',
+        speicher_fehler: "⚠️ No se pudo guardar – el almacenamiento del navegador está lleno o bloqueado. El último cambio NO se guardó.",
+        speicher_gesperrt: "⚠️ Almacenamiento del navegador no disponible (bloqueado o modo privado). La página calcula pero no recuerda nada.",
+        speicher_beschaedigt: k => `⚠️ Los datos guardados (${k}) estaban dañados y no se pudieron leer. El original está respaldado en el almacenamiento del navegador (${k}__sicherung_…); «Copiar» lo pone en el portapapeles.`,
+        speicher_beschaedigt_gesperrt: k => `⚠️ Los datos guardados (${k}) están dañados y no se pudieron respaldar. Para no perder nada no se sobrescriben – los cambios no se guardan.`,
+        kopieren: "📋 Copiar",
+        kopiert: "✅ Copiado",
+        vol_ungueltig: "Volumen no válido – de 1 a 10000 litros",
+        gemini_key_sitzung: "✅ Clave API establecida para esta sesión. No se guarda de forma permanente y desaparece al cerrar la pestaña.",
+        gemini_key_geloescht: "🗑 Clave API eliminada.",
+        gemini_key_loeschen_fehler: "⚠️ No se pudo eliminar la clave API de forma segura – puede que siga en el almacenamiento del navegador. Cierra esta pestaña y borra los datos de este sitio en los ajustes del navegador.",
+        gemini_key_migration_fehler: "⚠️ Tu antigua clave API sigue guardada de forma permanente en el navegador y no se pudo eliminar. Borra los datos de este sitio en los ajustes del navegador.",
+        gemini_key_migriert: "ℹ️ Tu clave API estaba guardada de forma permanente en el navegador. Se ha eliminado allí y ahora solo vale para esta sesión – en una pestaña nueva vuelve a introducirla (aistudio.google.com).",
+        gemini_key_loeschen: "🗑 Borrar clave",
+        gemini_key_hinweis: "La clave queda solo en esta pestaña (no de forma permanente) y va directamente a Google. Cualquier página de la misma dirección podría leerla – no uses una clave con cuota alta.",
+        gemini_err_key: "❌ Clave API no válida o sin permiso. Revisa la clave (⚙️).",
+        gemini_err_rate: "❌ Límite de solicitudes alcanzado (HTTP 429). Inténtalo más tarde.",
+        gemini_err_server: s => `❌ Servicio de Google no disponible (HTTP ${s}). Inténtalo más tarde.`,
+        gemini_err_timeout: "❌ Sin respuesta en 60 segundos – solicitud cancelada.",
+        gemini_err_antwort: "❌ Respuesta del servicio ilegible.",
         gemini_ready: '👋 ¡Listo! Hazme preguntas sobre tu sistema DWC, valores pH/EC o nutrientes.',
         gemini_welcome: '👋 ¡Hola! Soy tu asistente DWC.\n\nPor favor, primero agrega tu **clave API de Gemini** (⚙️ arriba a la derecha).\n\nClave gratuita en: `aistudio.google.com`',
         gemini_system: 'Eres un asistente útil para un propietario de sistema DWC hidropónico. Conoces: valores de pH (rango ideal 5.5-6.2), valores de EC (vegetativo: 0.8-1.4 mS/cm, floración: 1.2-2.0 mS/cm), temperatura del agua (ideal bajo 22°C), valores ORP (200-600 mV), nutrientes hidropónicos de varias marcas. Responde siempre en español, de forma concisa. Usa emojis con moderación.',
@@ -1041,10 +1142,29 @@ const LANGS = {
         gemini_key_link: 'Obtenha uma chave gratuita em:',
         gemini_key_saved: '✅ Chave API guardada! Estou pronto.',
         gemini_no_key: '⚠️ Sem chave API. Clique em ⚙️ acima e insira a sua chave.\nChave gratuita em: aistudio.google.com',
-        gemini_thinking: '⏳ <span>A pensar...</span>',
+        gemini_thinking: '⏳ A pensar...',
         gemini_no_answer: '(Sem resposta)',
         gemini_error: '❌ Erro:',
         gemini_net_error: '❌ Erro de rede:',
+        speicher_fehler: "⚠️ Falha ao guardar – o armazenamento do navegador está cheio ou bloqueado. A última alteração NÃO foi guardada.",
+        speicher_gesperrt: "⚠️ Armazenamento do navegador indisponível (bloqueado ou modo privado). A página calcula mas não memoriza nada.",
+        speicher_beschaedigt: k => `⚠️ Os dados guardados (${k}) estavam danificados e não puderam ser lidos. O original está guardado no armazenamento do navegador (${k}__sicherung_…); «Copiar» coloca-o na área de transferência.`,
+        speicher_beschaedigt_gesperrt: k => `⚠️ Os dados guardados (${k}) estão danificados e não foi possível fazer cópia. Para nada se perder não são substituídos – as alterações não são guardadas.`,
+        kopieren: "📋 Copiar",
+        kopiert: "✅ Copiado",
+        vol_ungueltig: "Volume inválido – de 1 a 10000 litros",
+        gemini_key_sitzung: "✅ Chave API definida para esta sessão. Não é guardada de forma permanente e desaparece ao fechar o separador.",
+        gemini_key_geloescht: "🗑 Chave API eliminada.",
+        gemini_key_loeschen_fehler: "⚠️ Não foi possível eliminar a chave API com segurança – pode ainda estar no armazenamento do navegador. Fecha este separador e apaga os dados deste site nas definições do navegador.",
+        gemini_key_migration_fehler: "⚠️ A tua antiga chave API continua guardada de forma permanente no navegador e não foi possível removê-la. Apaga os dados deste site nas definições do navegador.",
+        gemini_key_migriert: "ℹ️ A sua chave API estava guardada de forma permanente no navegador. Foi removida e agora vale apenas para esta sessão – num novo separador introduza-a novamente (aistudio.google.com).",
+        gemini_key_loeschen: "🗑 Apagar chave",
+        gemini_key_hinweis: "A chave fica apenas neste separador (não de forma permanente) e vai diretamente para a Google. Qualquer página do mesmo endereço poderia lê-la – não use uma chave com quota elevada.",
+        gemini_err_key: "❌ Chave API inválida ou sem autorização. Verifique a chave (⚙️).",
+        gemini_err_rate: "❌ Limite de pedidos atingido (HTTP 429). Tente mais tarde.",
+        gemini_err_server: s => `❌ Serviço Google indisponível (HTTP ${s}). Tente mais tarde.`,
+        gemini_err_timeout: "❌ Sem resposta em 60 segundos – pedido cancelado.",
+        gemini_err_antwort: "❌ Resposta do serviço ilegível.",
         gemini_ready: '👋 Pronto! Faça-me perguntas sobre o seu sistema DWC, valores pH/EC ou nutrientes.',
         gemini_welcome: '👋 Olá! Sou o seu assistente DWC.\n\nPor favor, adicione primeiro a sua **chave API Gemini** (⚙️ canto superior direito).\n\nChave gratuita em: `aistudio.google.com`',
         gemini_system: 'És um assistente útil para um proprietário de sistema DWC hidropónico. Conheces: valores de pH (intervalo ideal 5.5-6.2), valores de EC (vegetativo: 0.8-1.4 mS/cm, floração: 1.2-2.0 mS/cm), temperatura da água (ideal abaixo de 22°C), valores de ORP (200-600 mV), nutrientes hidropónicos de várias marcas. Responde sempre em português, de forma concisa. Usa emojis com moderação.',
@@ -1074,6 +1194,101 @@ let currentLang = 'de';
 let T = LANGS.de;
 
 // ============================================================
+// SPEICHER (localStorage) – Fehler werden sichtbar gemeldet (Dez. 2026).
+// Vorher: setItem ohne try/catch (voller oder gesperrter Speicher legte den
+// Rechner lahm) und JSON-Fehler lieferten still einen leeren Stand, den der
+// naechste Speichervorgang ueber die alten Daten schrieb.
+// Jetzt: Lesen/Schreiben melden Fehler im Balken #speicher-meldung. Nicht
+// lesbare Daten werden vor dem ersten Ueberschreiben unter
+// <schluessel>__sicherung_<Zeit> gesichert; klappt das nicht, wird der
+// Schluessel gar nicht ueberschrieben. Der Speicher wird nie komplett geleert.
+// ============================================================
+const SICHERUNG = '__sicherung_';
+const VOL_MAX = 10000;                 // Liter; groessere Werte sind Tippfehler
+const speicherGesperrt = {};           // Schluessel, die nicht ueberschrieben werden duerfen
+function lsHolen() { try { return window.localStorage || null; } catch (e) { return null; } }
+
+function speicherMeldung(text, kopierText) {
+    const box = document.getElementById('speicher-meldung');
+    if (!box) return;
+    box.replaceChildren();
+    const s = document.createElement('span');
+    s.textContent = text;
+    box.appendChild(s);
+    if (kopierText != null && navigator.clipboard) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = T.kopieren;
+        b.addEventListener('click', () => navigator.clipboard.writeText(kopierText).then(() => { b.textContent = T.kopiert; }, () => {}));
+        box.appendChild(b);
+    }
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.textContent = '✕';
+    x.setAttribute('aria-label', 'OK');
+    x.addEventListener('click', () => { box.hidden = true; });
+    box.appendChild(x);
+    box.hidden = false;
+}
+
+function lsLesen(k) {
+    const ls = lsHolen();
+    if (!ls) { speicherMeldung(T.speicher_gesperrt); return null; }
+    try { return ls.getItem(k); } catch (e) { speicherMeldung(T.speicher_gesperrt); return null; }
+}
+
+function lsSchreiben(k, v) {
+    if (speicherGesperrt[k]) { speicherMeldung(T.speicher_beschaedigt_gesperrt(k)); return false; }
+    const ls = lsHolen();
+    if (!ls) { speicherMeldung(T.speicher_gesperrt); return false; }
+    try { ls.setItem(k, String(v)); return true; }
+    catch (e) { speicherMeldung(T.speicher_fehler); return false; }
+}
+
+// Entfernt k und prueft danach, dass der Wert wirklich weg ist. false heisst:
+// Er koennte noch gespeichert sein (Speicher gesperrt, Fehler, nicht entfernt).
+function lsEntfernen(k) {
+    const ls = lsHolen();
+    if (!ls) return false;
+    try { ls.removeItem(k); return ls.getItem(k) === null; } catch (e) { return false; }
+}
+
+// Sicherungen und Kopien beschaedigter Daten sollen keinen API-Schluessel
+// dauerhaft festhalten.
+function ohneSchluessel(t) { return String(t).replace(/AIza[0-9A-Za-z_\-]{10,}/g, '***'); }
+
+// Sichert den aktuellen Rohwert von k einmalig (gleicher Inhalt = keine
+// zweite Sicherung) und meldet es. Ohne Sicherung bleibt k schreibgeschuetzt.
+function lsSichern(k) {
+    const ls = lsHolen();
+    let roh = null, gesichert = false;
+    try {
+        roh = ls.getItem(k);
+        if (roh === null) return true;
+        roh = ohneSchluessel(roh);
+        for (let i = 0; i < ls.length; i++) {
+            const kk = ls.key(i);
+            if (kk && kk.startsWith(k + SICHERUNG) && ls.getItem(kk) === roh) { gesichert = true; break; }
+        }
+        if (!gesichert) { ls.setItem(k + SICHERUNG + new Date().toISOString(), roh); gesichert = true; }
+    } catch (e) { gesichert = false; }
+    if (!gesichert) speicherGesperrt[k] = true;
+    speicherMeldung(gesichert ? T.speicher_beschaedigt(k) : T.speicher_beschaedigt_gesperrt(k), roh);
+    return gesichert;
+}
+
+// JSON lesen und pruefen; kaputt oder falsche Form -> sichern, Standardwert.
+function lsLesenJSON(k, pruefen, standard) {
+    const roh = lsLesen(k);
+    if (roh === null) return standard;
+    let wert;
+    try { wert = JSON.parse(roh); } catch (e) { wert = undefined; }
+    if (wert !== undefined && pruefen(wert)) return wert;
+    lsSichern(k);
+    return standard;
+}
+
+// ============================================================
 // ANALYTICS — privacy-first, opt-in, default AUS.
 // Es werden NIE Sensorwerte, Notizen oder KI-Chats uebertragen,
 // nur die Tatsache, dass eine Funktion benutzt wurde.
@@ -1082,7 +1297,7 @@ const ANALYTICS_KEY = 'dwc_analytics_consent';
 const UMAMI_WEBSITE_ID = '70574ecd-f0f4-4924-894d-5c95459819bb';
 
 function analyticsEnabled() {
-    return localStorage.getItem(ANALYTICS_KEY) === '1';
+    return lsLesen(ANALYTICS_KEY) === '1';
 }
 
 function loadAnalytics() {
@@ -1104,7 +1319,7 @@ function track(eventName) {
 }
 
 function toggleAnalytics(enabled) {
-    localStorage.setItem(ANALYTICS_KEY, enabled ? '1' : '0');
+    lsSchreiben(ANALYTICS_KEY, enabled ? '1' : '0');
     if (enabled) loadAnalytics();
 }
 
@@ -1112,7 +1327,7 @@ function setLanguage(lang) {
     if (!LANGS[lang]) return;
     currentLang = lang;
     T = LANGS[lang];
-    localStorage.setItem('dwc_lang', lang);
+    lsSchreiben('dwc_lang', lang);
     document.documentElement.lang = lang;
     document.getElementById('lang-select').value = lang;
     applyTranslations();
@@ -1128,8 +1343,8 @@ function setLanguage(lang) {
 // kein Server, kein Tracking; die Seite schickt selbst nichts ab.
 const NEU_VERSION = '1.8';
 const FEEDBACK_URL = 'https://github.com/DanielEnki420/dwc-grower-edition/issues/new';
-function neuGesehen() { try { return localStorage.getItem('dwc_neu_gesehen') === NEU_VERSION; } catch (e) { return false; } }
-function neuMerken() { try { localStorage.setItem('dwc_neu_gesehen', NEU_VERSION); } catch (e) {} }
+function neuGesehen() { try { return lsLesen('dwc_neu_gesehen') === NEU_VERSION; } catch (e) { return false; } }
+function neuMerken() { try { lsSchreiben('dwc_neu_gesehen', NEU_VERSION); } catch (e) {} }
 function zeigeNeuerungen() {
     if (neuGesehen() || !T.neu || document.getElementById('neu-dialog')) return;
     const n = T.neu;
@@ -7452,19 +7667,19 @@ function phaseAusDaten(tKeimung, tSystem, tBluete) {
 }
 
 function phaseModus() {
-    try { return localStorage.getItem('dwc_phase_auto') === '0' ? 'manuell' : 'auto'; }
+    try { return lsLesen('dwc_phase_auto') === '0' ? 'manuell' : 'auto'; }
     catch (e) { return 'auto'; }
 }
 
 function setzePhaseModus(m) {
-    try { localStorage.setItem('dwc_phase_auto', m === 'manuell' ? '0' : '1'); } catch (e) {}
+    try { lsSchreiben('dwc_phase_auto', m === 'manuell' ? '0' : '1'); } catch (e) {}
     update();
 }
 
 function growDaten() {
     try {
-        const s = parseInt(localStorage.getItem('dwc_grow_sorte'), 10);
-        return { system: localStorage.getItem('dwc_grow_system'), bloom: localStorage.getItem('dwc_grow_bloom'),
+        const s = parseInt(lsLesen('dwc_grow_sorte'), 10);
+        return { system: lsLesen('dwc_grow_system'), bloom: lsLesen('dwc_grow_bloom'),
                  sorteTage: (s >= 35 && s <= 120) ? s : null };
     }
     catch (e) { return { system: null, bloom: null, sorteTage: null }; }
@@ -7475,7 +7690,7 @@ function saveGrowDates() {
         let v = document.getElementById(id).value;
         // Bluetedauer der Sorte: nur 35-120 Tage, sonst gilt der Herstellerplan
         if (id === 'grow-sorte') { const s = parseInt(v, 10); v = (s >= 35 && s <= 120) ? String(s) : ''; }
-        try { if (v) localStorage.setItem(key, v); else localStorage.removeItem(key); } catch (e) {}
+        try { if (v) lsSchreiben(key, v); else lsEntfernen(key); } catch (e) {}
     }
     update();
 }
@@ -7515,13 +7730,15 @@ setInterval(() => {
 
 function update() {
     phaseAutoAnwenden();
-    const vol   = Math.max(0, parseFloat(document.getElementById('vol').value) || 0);
+    const volRoh = parseFloat(document.getElementById('vol').value);
+    const volZuGross = volRoh > VOL_MAX;
+    const vol   = (Number.isFinite(volRoh) && volRoh > 0 && !volZuGross) ? volRoh : 0;
     const phase = document.getElementById('phase').value;
     const week  = parseInt(document.getElementById('week').value) || 1;
 
-    localStorage.setItem('dwc_phase', phase);
-    localStorage.setItem('dwc_week', week);
-    localStorage.setItem('dwc_vol', vol);
+    lsSchreiben('dwc_phase', phase);
+    lsSchreiben('dwc_week', week);
+    if (!volZuGross) lsSchreiben('dwc_vol', vol);
 
     const ph   = parseFloat(document.getElementById('ph_input').value);
     const ec   = parseFloat(document.getElementById('ec_input').value);
@@ -7530,11 +7747,12 @@ function update() {
 
     const brandKey = document.getElementById('brand-select').value;
     const brand = BRANDS_DATA[brandKey] || BRANDS_DATA.hesi;
-    localStorage.setItem('dwc_brand', brandKey);
+    lsSchreiben('dwc_brand', brandKey);
     document.getElementById('brand-label').textContent = brand.name;
 
     const resDiv = document.getElementById('results');
-    resDiv.innerHTML = '';
+    resDiv.replaceChildren();
+    if (volZuGross) addResult('⚠️', T.vol_ungueltig, 'border-left-color:#ef4444;');
     const products = brand[phase] || [];
     // Spuelwoche: nach der letzten Naehrstoffwoche des Herstellerplans
     const plan = phase === 'bluete' && brand.bluetePlan;
@@ -7613,8 +7831,13 @@ function update() {
 }
 
 function addResult(name, val, style = '') {
-    document.getElementById('results').innerHTML +=
-        `<div class="res-item" style="${style}"><div class="res-label">${name}</div><div class="res-val">${val}</div></div>`;
+    const item = document.createElement('div');
+    item.className = 'res-item';
+    if (style) item.style.cssText = style;
+    const l = document.createElement('div'); l.className = 'res-label'; l.textContent = name;
+    const v = document.createElement('div'); v.className = 'res-val'; v.textContent = val;
+    item.append(l, v);
+    document.getElementById('results').appendChild(item);
 }
 
 // ============================================================
@@ -7692,14 +7915,20 @@ function updateHarvestCountdown(phase, week, brandKey) {
 // WECHSELWASSER
 // ============================================================
 function loadWaterData() {
-    try { return JSON.parse(localStorage.getItem('dwc_water') || '{}'); }
-    catch(e) { return {}; }
+    const d = lsLesenJSON('dwc_water', x => !!x && typeof x === 'object' && !Array.isArray(x), {});
+    const out = Object.assign({}, d);
+    const iv = parseInt(d.interval, 10);
+    const sel = document.getElementById('water-interval');
+    const erlaubt = sel ? [...sel.options].some(o => o.value === String(iv)) : (iv >= 1 && iv <= 60);
+    if (erlaubt) out.interval = iv; else delete out.interval;
+    if (!(typeof d.lastChange === 'string' && !isNaN(new Date(d.lastChange).getTime()))) delete out.lastChange;
+    return out;
 }
 
 function saveWaterSettings() {
     const d = loadWaterData();
     d.interval = parseInt(document.getElementById('water-interval').value);
-    localStorage.setItem('dwc_water', JSON.stringify(d));
+    lsSchreiben('dwc_water', JSON.stringify(d));
     updateWaterDisplay();
 }
 
@@ -7708,7 +7937,7 @@ function doWaterChange() {
     const d = loadWaterData();
     d.lastChange = new Date().toISOString();
     d.interval = parseInt(document.getElementById('water-interval').value);
-    localStorage.setItem('dwc_water', JSON.stringify(d));
+    lsSchreiben('dwc_water', JSON.stringify(d));
     updateWaterDisplay();
     const textarea = document.getElementById('new-note');
     const old = textarea.value;
@@ -7777,16 +8006,22 @@ function updateWaterDisplay() {
 // NOTIZEN / GROW DIARY
 // ============================================================
 function loadNotes() {
-    try { return JSON.parse(localStorage.getItem('dwc_notes_v2') || '[]'); }
-    catch(e) { return []; }
+    const roh = lsLesenJSON('dwc_notes_v2', Array.isArray, []);
+    // Einzelne unbrauchbare Eintraege (kein Objekt, kein Text) werden nicht
+    // angezeigt; das Original wird vorher gesichert (lsSichern).
+    const gut = roh.filter(n => n && typeof n === 'object' && !Array.isArray(n) &&
+                                (typeof n.text === 'string' || typeof n.text === 'number'));
+    if (gut.length !== roh.length) lsSichern('dwc_notes_v2');
+    return gut;
 }
 
-function saveNotes(notes) { localStorage.setItem('dwc_notes_v2', JSON.stringify(notes)); }
+function saveNotes(notes) { return lsSchreiben('dwc_notes_v2', JSON.stringify(notes)); }
 
 function addNote() {
-    const text = document.getElementById('new-note').value.trim();
-    if (!text) return;
-    track('diary_entry');
+    const feld = document.getElementById('new-note');
+    const text = feld.value.trim();
+    if (!text) return false;
+    if (typeof track === 'function') track('diary_entry');
     const notes = loadNotes();
     notes.unshift({
         id: Date.now(),
@@ -7795,9 +8030,11 @@ function addNote() {
         ph: parseFloat(document.getElementById('ph_input').value) || null,
         ec: parseFloat(document.getElementById('ec_input').value) || null
     });
-    saveNotes(notes);
-    document.getElementById('new-note').value = '';
+    // Speichern fehlgeschlagen: Eingabe bleibt im Feld, Meldung steht oben.
+    if (!saveNotes(notes)) return false;
+    feld.value = '';
     renderNotes();
+    return true;
 }
 
 function deleteNote(id) {
@@ -7805,24 +8042,42 @@ function deleteNote(id) {
     renderNotes();
 }
 
+// Tagebuch als Text, nie als HTML (Dez. 2026: vorher landete der Notiztext
+// ungefiltert in innerHTML - gespeichertes Markup lief bei jedem Laden).
+function notizZahl(v) { const z = Number(v); return v !== null && v !== '' && Number.isFinite(z) ? z : null; }
+
 function renderNotes() {
     const notes = loadNotes();
     const list = document.getElementById('notes-list');
+    list.replaceChildren();
     if (notes.length === 0) {
-        list.innerHTML = `<div style="font-size:0.82em;color:#475569;text-align:center;padding:12px;">${T.notes_empty}</div>`;
+        const leer = document.createElement('div');
+        leer.style.cssText = 'font-size:0.82em;color:#475569;text-align:center;padding:12px;';
+        leer.textContent = T.notes_empty;
+        list.appendChild(leer);
         return;
     }
-    list.innerHTML = notes.map(n => `
-        <div class="note-item">
-            <button class="note-delete" onclick="deleteNote(${n.id})">🗑</button>
-            <div class="note-date">
-                ${n.date}
-                ${n.ph ? `<span style="color:#00ff88;margin-left:8px;">pH ${n.ph}</span>` : ''}
-                ${n.ec ? `<span style="color:#00d4ff;margin-left:6px;">EC ${n.ec}</span>` : ''}
-            </div>
-            <div class="note-text">${n.text.replace(/\n/g, '<br>')}</div>
-        </div>
-    `).join('');
+    for (const n of notes) {
+        const item = document.createElement('div');
+        item.className = 'note-item';
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'note-delete';
+        del.textContent = '🗑';
+        del.addEventListener('click', () => deleteNote(n.id));
+        const kopf = document.createElement('div');
+        kopf.className = 'note-date';
+        kopf.textContent = n.date == null ? '' : String(n.date);
+        const ph = notizZahl(n.ph), ec = notizZahl(n.ec);
+        if (ph) { const s = document.createElement('span'); s.style.cssText = 'color:#00ff88;margin-left:8px;'; s.textContent = 'pH ' + ph; kopf.appendChild(s); }
+        if (ec) { const s = document.createElement('span'); s.style.cssText = 'color:#00d4ff;margin-left:6px;'; s.textContent = 'EC ' + ec; kopf.appendChild(s); }
+        const text = document.createElement('div');
+        text.className = 'note-text';
+        text.style.whiteSpace = 'pre-wrap';
+        text.textContent = String(n.text);
+        item.append(del, kopf, text);
+        list.appendChild(item);
+    }
 }
 
 // ============================================================
@@ -7842,23 +8097,64 @@ function toggleDarkLight() {
     if (body.classList.contains('light-mode')) {
         body.classList.remove('light-mode');
         btn.textContent = '🌙';
-        localStorage.setItem('dwc_light_mode', '0');
+        lsSchreiben('dwc_light_mode', '0');
     } else {
         body.classList.add('light-mode');
         btn.textContent = '☀️';
-        localStorage.setItem('dwc_light_mode', '1');
+        lsSchreiben('dwc_light_mode', '1');
     }
 }
 
 // ============================================================
 // GEMINI AGENT
 // ============================================================
+// API-Schluessel (Dez. 2026): nur noch fuer die laufende Sitzung
+// (sessionStorage dieses Tabs; ist der gesperrt, nur im Arbeitsspeicher).
+// Vorher lag er dauerhaft im Klartext in localStorage und ging als
+// ?key=... in der URL hinaus. Jetzt: Header x-goog-api-key.
+// Grenze: Ein Schluessel, den der Browser benutzt, ist fuer Skripte auf
+// derselben Seite lesbar - er laesst sich clientseitig nicht geheim halten.
+const GEMINI_SITZUNG = 'dwc_gemini_key_sitzung';
+const GEMINI_ALT = 'dwc_gemini_key';            // alter, dauerhafter Speicherort
+const GEMINI_BASIS = 'https://generativelanguage.googleapis.com/v1beta/';
+const GEMINI_TIMEOUT_MS = 60000, GEMINI_LISTE_TIMEOUT_MS = 15000;
+let geminiKeyFluechtig = '';
+
+function geminiKeyHolen() {
+    try { return sessionStorage.getItem(GEMINI_SITZUNG) || geminiKeyFluechtig; } catch (e) { return geminiKeyFluechtig; }
+}
+// Setzen: true (notfalls nur im Arbeitsspeicher). Loeschen (k leer): true nur,
+// wenn der Schluessel nachweislich nicht mehr in sessionStorage steht.
+function geminiKeySetzen(k) {
+    geminiKeyFluechtig = k || '';
+    let ss = null;
+    try { ss = window.sessionStorage; } catch (e) { ss = null; }
+    if (!ss) return !!k;
+    try {
+        if (k) { ss.setItem(GEMINI_SITZUNG, k); return true; }
+        ss.removeItem(GEMINI_SITZUNG);
+        return ss.getItem(GEMINI_SITZUNG) === null;
+    } catch (e) {
+        if (!k) return false;
+        try { ss.removeItem(GEMINI_SITZUNG); } catch (e2) {}   // keinen alten Schluessel stehen lassen
+        return true;
+    }
+}
+// Einmalig: alten dauerhaften Schluessel in die Sitzung uebernehmen und NUR
+// diesen einen Eintrag aus localStorage entfernen.
+// Rueckgabe: '' (nichts zu tun), 'ok' (entfernt), 'fehler' (liegt weiter dort).
+function geminiKeyMigrieren() {
+    const alt = lsLesen(GEMINI_ALT);
+    if (!alt) return '';
+    if (alt.trim()) geminiKeySetzen(alt.trim());
+    return lsEntfernen(GEMINI_ALT) ? 'ok' : 'fehler';
+}
+
 function toggleGeminiKey() {
     const row = document.getElementById('gemini-key-row');
-    const key = localStorage.getItem('dwc_gemini_key');
     if (row.style.display === 'none') {
         row.style.display = 'block';
-        if (key) document.getElementById('gemini-api-key').value = key;
+        document.getElementById('gemini-api-key').value = geminiKeyHolen();
     } else {
         row.style.display = 'none';
     }
@@ -7866,11 +8162,23 @@ function toggleGeminiKey() {
 
 function saveGeminiKey() {
     const key = document.getElementById('gemini-api-key').value.trim();
-    if (key) {
-        localStorage.setItem('dwc_gemini_key', key);
-        document.getElementById('gemini-key-row').style.display = 'none';
-        appendGeminiMsg('bot', T.gemini_key_saved);
-    }
+    if (!key) return;
+    if (!/^[\x21-\x7e]{10,200}$/.test(key)) { appendGeminiMsg('err', T.gemini_err_key); return; }
+    geminiKeySetzen(key);
+    geminiModel = null;
+    document.getElementById('gemini-key-row').style.display = 'none';
+    appendGeminiMsg('bot', T.gemini_key_sitzung);
+}
+
+function geminiKeyLoeschen() {
+    const sitzungLeer = geminiKeySetzen('');
+    const altLeer = lsEntfernen(GEMINI_ALT);
+    document.getElementById('gemini-api-key').value = '';
+    geminiModel = null;
+    geminiHistory.length = 0;
+    // Erfolg nur melden, wenn der Schluessel nachweislich aus beiden Speichern weg ist.
+    if (sitzungLeer && altLeer) appendGeminiMsg('bot', T.gemini_key_geloescht);
+    else appendGeminiMsg('err', T.gemini_key_loeschen_fehler);
 }
 
 function appendGeminiMsg(type, text) {
@@ -7880,8 +8188,9 @@ function appendGeminiMsg(type, text) {
     else if (type === 'bot')      div.className = 'gmsg-bot';
     else if (type === 'err')      div.className = 'gmsg-err';
     else                          div.className = 'gmsg-thinking';
-    div.innerHTML = text
-        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    // Erst alles maskieren, dann die wenigen erlaubten Formatierungen setzen.
+    div.innerHTML = String(text)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')
         .replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')
         .replace(/`(.*?)`/g,'<code>$1</code>')
         .replace(/\n/g,'<br>');
@@ -7893,29 +8202,66 @@ function appendGeminiMsg(type, text) {
 const geminiHistory = [];
 let geminiModel = null;
 
+function schluesselSchwaerzen(t, k) {
+    t = String(t == null ? '' : t);
+    if (k) t = t.split(k).join('***');
+    return t.replace(/AIza[0-9A-Za-z_\-]{10,}/g, '***');
+}
+
+// Eine Anfrage mit Zeitlimit (auch fuer das Lesen der Antwort).
+async function geminiAnfrage(pfad, apiKey, init, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+        const res = await fetch(GEMINI_BASIS + pfad, Object.assign({}, init, {
+            signal: ctrl.signal, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+            headers: Object.assign({}, (init && init.headers) || {}, { 'x-goog-api-key': apiKey })
+        }));
+        let daten = null;
+        try { daten = await res.json(); } catch (e) { if (e && e.name === 'AbortError') throw e; }
+        return { status: res.status, ok: res.ok, daten };
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function geminiFehlerText(status, daten, apiKey) {
+    const fehler = (daten && daten.error) || {};
+    const text = String(fehler.message || '') + ' ' + JSON.stringify(fehler.details || '');
+    if (status === 401 || status === 403 || (status === 400 && /API[_ ]?KEY/i.test(text))) return T.gemini_err_key;
+    if (status === 429) return T.gemini_err_rate;
+    if (status >= 500) return T.gemini_err_server(status);
+    const msg = schluesselSchwaerzen(fehler.message, apiKey).slice(0, 300);
+    return `${T.gemini_error} HTTP ${status}` + (msg ? ` – ${msg}` : '');
+}
+
+const MODELL_NAME = /^[a-z0-9][a-z0-9.\-]{0,62}$/;
 async function detectGeminiModel(apiKey) {
     try {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
-        const d = await r.json();
+        const r = await geminiAnfrage('models', apiKey, { method: 'GET' }, GEMINI_LISTE_TIMEOUT_MS);
+        if (!r.ok || !r.daten) return;
         const preferred = ['gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash','gemini-1.5-pro'];
-        const available = (d.models || [])
-            .filter(m => m.supportedGenerationMethods && m.supportedGenerationMethods.includes('generateContent'))
-            .map(m => m.name.replace('models/',''));
+        const available = (Array.isArray(r.daten.models) ? r.daten.models : [])
+            .filter(m => m && Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => String(m.name || '').replace(/^models\//, ''))
+            .filter(n => MODELL_NAME.test(n));        // nur gueltige Namen kommen in den URL-Pfad
         for (const p of preferred) {
             const match = available.find(a => a.startsWith(p));
             if (match) { geminiModel = match; return; }
         }
         if (available.length > 0) geminiModel = available[0];
-    } catch(e) {}
+    } catch (e) {
+        // Modellliste ist optional; ohne sie gilt das Standardmodell unten.
+    }
 }
 
 async function askGemini() {
     const input    = document.getElementById('gemini-input');
     const question = input.value.trim();
     if (!question) return;
-    track('ai_assistant_used');
+    if (typeof track === 'function') track('ai_assistant_used');
 
-    const apiKey = localStorage.getItem('dwc_gemini_key');
+    const apiKey = geminiKeyHolen();
     if (!apiKey) {
         appendGeminiMsg('err', T.gemini_no_key);
         return;
@@ -7944,39 +8290,39 @@ async function askGemini() {
 
     try {
         if (!geminiModel) await detectGeminiModel(apiKey);
-        if (!geminiModel) geminiModel = 'gemini-2.5-flash';
+        if (!geminiModel || !MODELL_NAME.test(geminiModel)) geminiModel = 'gemini-2.5-flash';
 
-        const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${apiKey}`,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    system_instruction: { parts: [{ text: T.gemini_system }] },
-                    contents: geminiHistory
-                })
-            }
-        );
+        const r = await geminiAnfrage(`models/${encodeURIComponent(geminiModel)}:generateContent`, apiKey, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                system_instruction: { parts: [{ text: T.gemini_system }] },
+                contents: geminiHistory
+            })
+        }, GEMINI_TIMEOUT_MS);
 
         thinking.remove();
 
-        if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            const msg = err?.error?.message || `HTTP ${res.status}`;
-            appendGeminiMsg('err', `${T.gemini_error} ${msg}`);
+        if (!r.ok) {
+            appendGeminiMsg('err', geminiFehlerText(r.status, r.daten, apiKey));
             geminiHistory.pop();
             return;
         }
-
-        const data   = await res.json();
-        const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || T.gemini_no_answer;
+        const answer = r.daten?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (typeof answer !== 'string' || !answer) {
+            appendGeminiMsg('err', r.daten ? T.gemini_no_answer : T.gemini_err_antwort);
+            geminiHistory.pop();
+            return;
+        }
         appendGeminiMsg('bot', answer);
         geminiHistory.push({ role: 'model', parts: [{ text: answer }] });
         if (geminiHistory.length > 20) geminiHistory.splice(0, 2);
 
     } catch(e) {
         thinking.remove();
-        appendGeminiMsg('err', `${T.gemini_net_error} ${e.message}`);
+        appendGeminiMsg('err', e && e.name === 'AbortError'
+            ? T.gemini_err_timeout
+            : `${T.gemini_net_error} ${schluesselSchwaerzen(e && e.message, apiKey)}`);
         geminiHistory.pop();
     } finally {
         btn.disabled = false;
@@ -7989,7 +8335,8 @@ async function askGemini() {
 // ============================================================
 (function init() {
     // Sprache laden
-    const savedLang = localStorage.getItem('dwc_lang') || 'de';
+    const gespeicherteSprache = lsLesen('dwc_lang');
+    const savedLang = LANGS[gespeicherteSprache] ? gespeicherteSprache : 'de';
     currentLang = savedLang;
     T = LANGS[savedLang] || LANGS.de;
     document.getElementById('lang-select').value = savedLang;
@@ -8002,10 +8349,10 @@ async function askGemini() {
     if (analyticsEnabled()) loadAnalytics();
 
     // Gespeicherte Werte laden — mit Validierung
-    const phase = localStorage.getItem('dwc_phase');
-    const week  = localStorage.getItem('dwc_week');
-    const vol   = localStorage.getItem('dwc_vol');
-    const brand = localStorage.getItem('dwc_brand');
+    const phase = lsLesen('dwc_phase');
+    const week  = lsLesen('dwc_week');
+    const vol   = lsLesen('dwc_vol');
+    const brand = lsLesen('dwc_brand');
     const gd = growDaten();
     document.getElementById('grow-dwc').value = gd.system || '';
     document.getElementById('grow-bloom').value = gd.bloom || '';
@@ -8027,14 +8374,17 @@ async function askGemini() {
     }
 
     // Theme laden
-    if (localStorage.getItem('dwc_light_mode') === '1') {
+    if (lsLesen('dwc_light_mode') === '1') {
         document.body.classList.add('light-mode');
         const btn = document.getElementById('dark-light-btn');
         if (btn) btn.textContent = '☀️';
     }
 
     // Gemini-Status
-    if (localStorage.getItem('dwc_gemini_key')) {
+    const migriert = geminiKeyMigrieren();
+    if (migriert === 'ok') appendGeminiMsg('bot', T.gemini_key_migriert);
+    else if (migriert === 'fehler') appendGeminiMsg('err', T.gemini_key_migration_fehler);
+    if (geminiKeyHolen()) {
         appendGeminiMsg('bot', T.gemini_ready);
     } else {
         appendGeminiMsg('bot', T.gemini_welcome);
@@ -8060,7 +8410,8 @@ Darauf hat der Betreiber dieser Seite keinen Einfluss —
 <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Datenschutzerklärung von GitHub</a>.</p>
 <p><b>Was lokal bleibt:</b> Deine Eingaben und dein Grow-Tagebuch werden ausschließlich im localStorage deines Browsers gespeichert und niemals an den Betreiber übertragen. Es gibt
 keinen Server hinter dieser Seite.</p>
-<p><b>Was hinausgeht:</b> Nutzt du den KI-Assistenten, geht deine Eingabe direkt von deinem Browser an <b>Google (Gemini, USA)</b> — mit deinem eigenen API-Schlüssel. Ohne Assistenten verlässt nichts deinen Browser.</p>
+<p><b>Was hinausgeht:</b> Nutzt du den KI-Assistenten, schickt dein Browser direkt an <b>Google (Gemini, USA)</b>: deine Frage, die bisherigen Fragen und Antworten dieser Sitzung (der Verlauf liegt nur im Arbeitsspeicher und ist nach dem Neuladen weg) und — sobald pH oder EC eingetragen ist — die aktuellen Werte pH, EC, Wassertemperatur, ORP, Phase, Woche und die gewählte Düngermarke. Dein Grow-Tagebuch wird <b>nicht</b> gesendet. Google sieht dabei wie bei jedem Abruf deine IP-Adresse. Ohne Assistenten verlässt nichts deinen Browser.</p>
+<p><b>Dein Gemini-Schlüssel</b> wird nur für die laufende Browser-Sitzung gespeichert (sessionStorage, nicht dauerhaft) und nur im Anfrage-Header an Google geschickt, nie in der Adresse. Mit „Schlüssel löschen“ entfernst du ihn sofort. Ein Schlüssel, der im Browser benutzt wird, lässt sich grundsätzlich nicht vollständig geheim halten: Wer Zugriff auf diesen Browser oder Schadcode auf der Seite hat, kann ihn lesen. Nutze einen eigenen, in Google AI Studio beschränkten Schlüssel.</p>
 <p><b>Optionale Statistik (standardmäßig AUS):</b> Aktivierst du unten den Schalter
 „Anonyme Nutzungsstatistik helfen", lädt die Seite ein kleines Skript von meinem eigenen
 Server (<code>analytics.oli-vera.eu</code>, Hetzner, Deutschland) nach. Übertragen werden
@@ -8076,9 +8427,10 @@ anonymous usage statistics (details below).</p>
 <p><b>Hosting:</b> served from GitHub Pages (GitHub Inc., USA). GitHub logs technically
 necessary access data including your IP address; the operator of this page has no control
 over that — <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub privacy statement</a>.</p>
-<p><b>Stays local:</b> Your entries and grow diary are stored only in your browser's localStorage, and is never transmitted to the operator. There is no
+<p><b>Stays local:</b> Your entries and grow diary are stored only in your browser's localStorage, and are never transmitted to the operator. There is no
 server behind this page.</p>
-<p><b>Leaves the page:</b> If you use the AI assistant, your input goes directly from your browser to <b>Google (Gemini, USA)</b> using your own API key. Without the assistant, nothing leaves your browser.</p>
+<p><b>Leaves the page:</b> If you use the AI assistant, your browser sends directly to <b>Google (Gemini, USA)</b>: your question, the earlier questions and answers of this session (kept in memory only, gone after a reload) and — once pH or EC is filled in — the current pH, EC, water temperature, ORP, phase, week and selected nutrient brand. Your grow diary is <b>not</b> sent. As with any request, Google sees your IP address. Without the assistant, nothing leaves your browser.</p>
+<p><b>Your Gemini key</b> is kept only for the current browser session (sessionStorage, not persistent) and is sent to Google only in a request header, never in the URL. "Delete key" removes it at once. A key used inside a browser can never be kept fully secret: anyone with access to this browser, or malicious code running on the page, can read it. Use your own key, restricted in Google AI Studio.</p>
 <p><b>Optional analytics (off by default):</b> Turning on the "Help with anonymous usage
 stats" toggle below loads a small script from my own server
 (<code>analytics.oli-vera.eu</code>, Hetzner, Germany). Only fixed event names are sent
